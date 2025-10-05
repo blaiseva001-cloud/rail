@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spotify Clone</title>
+    
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+      * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --spotify-green: #1DB954;
+    --spotify-black: #191414;
+    --spotify-dark: #121212;
+    --spotify-light-dark: #181818;
+    --spotify-gray: #b3b3b3;
+    --spotify-light-gray: #535353;
+    --text-primary: #ffffff;
+    --text-secondary: #b3b3b3;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--spotify-dark);
+    color: var(--text-primary);
+    overflow: hidden;
+}
+
+.app-container {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    grid-template-columns: 240px 1fr;
+    height: 100vh;
+    gap: 0;
+}
+
+/* Sidebar */
+.sidebar {
+    background: var(--spotify-black);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--spotify-light-gray);
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 32px;
+    font-size: 24px;
+    font-weight: bold;
+    color: var(--text-primary);
+}
+
+.logo i {
+    color: var(--spotify-green);
+    font-size: 28px;
+}
+
+.nav-links {
+    list-style: none;
+    margin-bottom: 24px;
+}
+
+.nav-links li {
+    margin-bottom: 12px;
+}
+
+.nav-link {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 8px 0;
+    transition: color 0.2s;
+    border: none;
+    background: none;
+    cursor: pointer;
+    width: 100%;
+    text-align: left;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    color: var(--text-primary);
+}
+
+.nav-link i {
+    font-size: 20px;
+    width: 24px;
+}
+
+.playlists-section {
+    margin-top: auto;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.section-header span {
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.create-playlist-btn {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 2px;
+    transition: color 0.2s;
+}
+
+.create-playlist-btn:hover {
+    color: var(--text-primary);
+}
+
+.playlist-links {
+    list-style: none;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.playlist-links li {
+    margin-bottom: 8px;
+}
+
+.playlist-links a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 14px;
+    transition: color 0.2s;
+    display: block;
+    padding: 4px 0;
+    cursor: pointer;
+}
+
+.playlist-links a:hover {
+    color: var(--text-primary);
+}
+
+.user-section {
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid var(--spotify-light-gray);
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.user-avatar {
+    width: 28px;
+    height: 28px;
+    background: var(--spotify-light-gray);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+}
+
+.username {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* Main Content */
+.main-content {
+    background: linear-gradient(180deg, #2D1B69 0%, var(--spotify-dark) 100%);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.top-bar {
+    background: rgba(0, 0, 0, 0.6);
+    padding: 16px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(10px);
+}
+
+.nav-buttons {
+    display: flex;
+    gap: 16px;
+}
+
+.nav-btn {
+    background: rgba(0, 0, 0, 0.7);
+    border: none;
+    color: var(--text-secondary);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+
+.nav-btn:hover {
+    color: var(--text-primary);
+    background: rgba(0, 0, 0, 0.9);
+}
+
+.nav-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.search-container {
+    position: relative;
+    width: 364px;
+}
+
+.search-icon {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-secondary);
+    pointer-events: none;
+}
+
+#search-input {
+    background: var(--text-primary);
+    border: none;
+    border-radius: 24px;
+    padding: 12px 16px 12px 48px;
+    width: 100%;
+    font-size: 14px;
+    color: var(--spotify-black);
+    outline: none;
+}
+
+#search-input::placeholder {
+    color: var(--spotify-light-gray);
+}
+
+.search-results {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--spotify-light-dark);
+    border-radius: 8px;
+    margin-top: 8px;
+    padding: 8px;
+    display: none;
+    z-index: 1000;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.search-results.active {
+    display: block;
+}
+
+.search-result-item {
+    padding: 12px;
+    cursor: pointer;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: background 0.2s;
+}
+
+.search-result-item:hover {
+    background: var(--spotify-light-gray);
+}
+
+.user-menu {
+    display: flex;
+    align-items: center;
+}
+
+.user-btn {
+    background: rgba(0, 0, 0, 0.7);
+    border: none;
+    color: var(--text-primary);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Page Content */
+.page-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 32px;
+}
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+/* Home Page */
+.hero-section h1 {
+    font-size: 32px;
+    font-weight: 900;
+    margin-bottom: 24px;
+}
+
+.quick-picks {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+    margin-bottom: 40px;
+}
+
+.quick-pick-card {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    cursor: pointer;
+    transition: background 0.3s;
+    backdrop-filter: blur(10px);
+}
+
+.quick-pick-card:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.quick-pick-cover {
+    width: 64px;
+    height: 64px;
+    background: var(--spotify-light-gray);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+}
+
+.quick-pick-info {
+    flex: 1;
+}
+
+.quick-pick-title {
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.quick-pick-artist {
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.featured-section,
+.recent-section {
+    margin-bottom: 40px;
+}
+
+.featured-section h2,
+.recent-section h2 {
+    font-size: 24px;
+    font-weight: 900;
+    margin-bottom: 20px;
+}
+
+.playlist-grid,
+.song-grid,
+.browse-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 24px;
+}
+
+.playlist-card,
+.song-card {
+    background: var(--spotify-light-dark);
+    padding: 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.3s;
+    position: relative;
+}
+
+.playlist-card:hover,
+.song-card:hover {
+    background: var(--spotify-light-gray);
+}
+
+.playlist-cover,
+.song-cover {
+    width: 100%;
+    aspect-ratio: 1;
+    background: var(--spotify-light-gray);
+    border-radius: 4px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+}
+
+.playlist-title,
+.song-title {
+    font-weight: 700;
+    margin-bottom: 8px;
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.playlist-description,
+.song-artist {
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+/* Search Page */
+.search-page-header {
+    margin-bottom: 24px;
+}
+
+.search-page-header h1 {
+    font-size: 32px;
+    font-weight: 900;
+    margin-bottom: 20px;
+}
+
+.genre-filters {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+
+.genre-filter {
+    background: var(--spotify-light-gray);
+    border: none;
+    color: var(--text-primary);
+    padding: 8px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.2s;
+}
+
+.genre-filter.active {
+    background: var(--spotify-green);
+}
+
+.genre-filter:hover {
+    background: var(--spotify-light-gray);
+}
+
+.genre-filter.active:hover {
+    background: #1ed760;
+}
+
+.search-results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 24px;
+}
+
+/* Browse Page */
+.browse-grid {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}
+
+/* Library Page */
+.library-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 32px;
+}
+
+.library-header h1 {
+    font-size: 32px;
+    font-weight: 900;
+}
+
+.create-playlist-btn-large {
+    background: var(--spotify-green);
+    border: none;
+    color: var(--text-primary);
+    padding: 12px 24px;
+    border-radius: 24px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 14px;
+    transition: background 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.create-playlist-btn-large:hover {
+    background: #1ed760;
+}
+
+.your-playlists h2 {
+    font-size: 24px;
+    font-weight: 900;
+    margin-bottom: 20px;
+}
+
+/* Player Bar */
+.player-bar {
+    background: var(--spotify-light-dark);
+    border-top: 1px solid var(--spotify-light-gray);
+    padding: 16px 32px;
+    display: grid;
+    grid-template-columns: 1fr 2fr 1fr;
+    align-items: center;
+    gap: 32px;
+}
+
+.now-playing {
+    display: flex;
+    align-items: center;
+}
+
+.current-song-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.song-cover {
+    width: 56px;
+    height: 56px;
+    background: var(--spotify-light-gray);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+}
+
+.song-details {
+    flex: 1;
+}
+
+.song-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.song-artist {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.like-btn {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 4px;
+    transition: color 0.2s;
+}
+
+.like-btn:hover {
+    color: var(--spotify-green);
+}
+
+.player-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.control-buttons {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.control-btn {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 4px;
+    transition: color 0.2s;
+    font-size: 16px;
+}
+
+.control-btn:hover {
+    color: var(--text-primary);
+}
+
+.play-btn {
+    background: var(--text-primary);
+    color: var(--spotify-black);
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+}
+
+.play-btn:hover {
+    transform: scale(1.06);
+    color: var(--spotify-black);
+}
+
+.progress-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 500px;
+}
+
+.time-current,
+.time-total {
+    font-size: 12px;
+    color: var(--text-secondary);
+    min-width: 40px;
+}
+
+.progress-bar {
+    flex: 1;
+    height: 4px;
+    background: var(--spotify-light-gray);
+    border-radius: 2px;
+    cursor: pointer;
+    position: relative;
+}
+
+.progress {
+    height: 100%;
+    background: var(--text-secondary);
+    border-radius: 2px;
+    width: 0%;
+    transition: width 0.1s;
+}
+
+.progress-bar:hover .progress {
+    background: var(--spotify-green);
+}
+
+.extra-controls {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    justify-content: flex-end;
+}
+
+.volume-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.volume-bar {
+    width: 80px;
+    height: 4px;
+    background: var(--spotify-light-gray);
+    border-radius: 2px;
+    cursor: pointer;
+    position: relative;
+}
+
+.volume-progress {
+    height: 100%;
+    background: var(--text-secondary);
+    border-radius: 2px;
+    width: 50%;
+}
+
+.volume-bar:hover .volume-progress {
+    background: var(--spotify-green);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .app-container {
+        grid-template-columns: 1fr;
+    }
+    
+    .sidebar {
+        display: none;
+    }
+    
+    .player-bar {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+    
+    .search-container {
+        width: 200px;
+    }
+}
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="logo">
+                <i class="fab fa-spotify"></i>
+                <span>Spotify</span>
+            </div>
+            
+            <ul class="nav-links">
+                <li><a href="#home" class="nav-link active" data-page="home"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="#search" class="nav-link" data-page="search"><i class="fas fa-search"></i> Search</a></li>
+                <li><a href="#library" class="nav-link" data-page="library"><i class="fas fa-book"></i> Your Library</a></li>
+                <li><a href="#browse" class="nav-link" data-page="browse"><i class="fas fa-compass"></i> Browse</a></li>
+            </ul>
+
+            <div class="playlists-section">
+                <div class="section-header">
+                    <span>PLAYLISTS</span>
+                    <button class="create-playlist-btn">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+                <ul class="playlist-links" id="playlist-links">
+                    <!-- Playlists will be loaded here -->
+                </ul>
+            </div>
+
+            <div class="user-section">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <span class="username">User</span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <div class="nav-buttons">
+                    <button class="nav-btn" id="back-btn"><i class="fas fa-chevron-left"></i></button>
+                    <button class="nav-btn" id="forward-btn"><i class="fas fa-chevron-right"></i></button>
+                </div>
+                
+                <div class="search-container">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" id="search-input" placeholder="What do you want to listen to?">
+                    <div class="search-results" id="search-results"></div>
+                </div>
+
+                <div class="user-menu">
+                    <button class="user-btn"><i class="fas fa-user"></i></button>
+                </div>
+            </div>
+
+            <!-- Page Content -->
+            <div class="page-content">
+                <!-- Home Page -->
+                <div id="home-page" class="page active">
+                    <div class="hero-section">
+                        <h1>Good evening</h1>
+                        <div class="quick-picks" id="quick-picks">
+                            <!-- Quick pick cards will be loaded here -->
+                        </div>
+                    </div>
+
+                    <div class="featured-section">
+                        <h2>Made for you</h2>
+                        <div class="playlist-grid" id="featured-playlists">
+                            <!-- Featured playlists will be loaded here -->
+                        </div>
+                    </div>
+
+                    <div class="recent-section">
+                        <h2>Recently played</h2>
+                        <div class="song-grid" id="recent-songs">
+                            <!-- Recent songs will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search Page -->
+                <div id="search-page" class="page">
+                    <div class="search-page-header">
+                        <h1>Search</h1>
+                        <div class="genre-filters" id="genre-filters">
+                            <!-- Genre filters will be loaded here -->
+                        </div>
+                    </div>
+                    <div class="search-results-grid" id="search-results-grid">
+                        <!-- Search results will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Browse Page -->
+                <div id="browse-page" class="page">
+                    <h1>Browse All</h1>
+                    <div class="browse-grid" id="browse-grid">
+                        <!-- All songs will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Library Page -->
+                <div id="library-page" class="page">
+                    <div class="library-header">
+                        <h1>Your Library</h1>
+                        <button class="create-playlist-btn-large">
+                            <i class="fas fa-plus"></i> Create Playlist
+                        </button>
+                    </div>
+                    <div class="library-content">
+                        <div class="your-playlists">
+                            <h2>Your Playlists</h2>
+                            <div class="playlist-grid" id="user-playlists">
+                                <!-- User playlists will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Player Bar -->
+        <div class="player-bar">
+            <div class="now-playing">
+                <div class="current-song-info">
+                    <div class="song-cover"></div>
+                    <div class="song-details">
+                        <div class="song-title">No song selected</div>
+                        <div class="song-artist">Choose a song to play</div>
+                    </div>
+                    <button class="like-btn"><i class="far fa-heart"></i></button>
+                </div>
+            </div>
+
+            <div class="player-controls">
+                <div class="control-buttons">
+                    <button class="control-btn" id="shuffle-btn"><i class="fas fa-random"></i></button>
+                    <button class="control-btn" id="prev-btn"><i class="fas fa-step-backward"></i></button>
+                    <button class="control-btn play-btn" id="play-btn"><i class="fas fa-play"></i></button>
+                    <button class="control-btn" id="next-btn"><i class="fas fa-step-forward"></i></button>
+                    <button class="control-btn" id="repeat-btn"><i class="fas fa-redo"></i></button>
+                </div>
+                <div class="progress-container">
+                    <span class="time-current">0:00</span>
+                    <div class="progress-bar">
+                        <div class="progress" id="song-progress"></div>
+                    </div>
+                    <span class="time-total">0:00</span>
+                </div>
+            </div>
+
+            <div class="extra-controls">
+                <button class="control-btn" id="queue-btn"><i class="fas fa-list"></i></button>
+                <button class="control-btn" id="device-btn"><i class="fas fa-laptop"></i></button>
+                <div class="volume-control">
+                    <button class="control-btn" id="volume-btn"><i class="fas fa-volume-up"></i></button>
+                    <div class="volume-bar">
+                        <div class="volume-progress" id="volume-progress"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+      class SpotifyClone {
+    constructor() {
+        this.currentSong = null;
+        this.isPlaying = false;
+        this.currentProgress = 0;
+        this.volume = 50;
+        this.currentPage = 'home';
+        this.searchTimeout = null;
+        
+        this.initializeApp();
+    }
+
+    async initializeApp() {
+        this.setupEventListeners();
+        await this.loadInitialData();
+        this.showPage('home');
+    }
+
+    setupEventListeners() {
+        // Navigation
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const page = link.dataset.page;
+                this.showPage(page);
+            });
+        });
+
+        // Search
+        const searchInput = document.getElementById('search-input');
+        searchInput.addEventListener('input', (e) => {
+            this.handleSearch(e.target.value);
+        });
+
+        searchInput.addEventListener('focus', () => {
+            document.getElementById('search-results').classList.add('active');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.search-container')) {
+                document.getElementById('search-results').classList.remove('active');
+            }
+        });
+
+        // Player controls
+        document.getElementById('play-btn').addEventListener('click', () => {
+            this.togglePlay();
+        });
+
+        document.getElementById('prev-btn').addEventListener('click', () => {
+            this.previousSong();
+        });
+
+        document.getElementById('next-btn').addEventListener('click', () => {
+            this.nextSong();
+        });
+
+        document.getElementById('shuffle-btn').addEventListener('click', (e) => {
+            e.target.classList.toggle('active');
+        });
+
+        document.getElementById('repeat-btn').addEventListener('click', (e) => {
+            e.target.classList.toggle('active');
+        });
+
+        // Progress bar
+        const progressBar = document.querySelector('.progress-bar');
+        progressBar.addEventListener('click', (e) => {
+            const rect = progressBar.getBoundingClientRect();
+            const percent = (e.clientX - rect.left) / rect.width;
+            this.seekTo(percent);
+        });
+
+        // Volume control
+        const volumeBar = document.querySelector('.volume-bar');
+        volumeBar.addEventListener('click', (e) => {
+            const rect = volumeBar.getBoundingClientRect();
+            const percent = (e.clientX - rect.left) / rect.width;
+            this.setVolume(percent * 100);
+        });
+
+        // Navigation buttons
+        document.getElementById('back-btn').addEventListener('click', () => {
+            window.history.back();
+        });
+
+        document.getElementById('forward-btn').addEventListener('click', () => {
+            window.history.forward();
+        });
+    }
+
+    async loadInitialData() {
+        try {
+            const [songs, playlists, genres] = await Promise.all([
+                this.fetchSongs(),
+                this.fetchPlaylists(),
+                this.fetchGenres()
+            ]);
+
+            this.renderQuickPicks(songs.slice(0, 6));
+            this.renderFeaturedPlaylists(playlists);
+            this.renderRecentSongs(songs.slice(0, 8));
+            this.renderPlaylistLinks(playlists);
+            this.renderGenreFilters(genres);
+            this.renderBrowseSongs(songs);
+            this.renderUserPlaylists(playlists);
+
+        } catch (error) {
+            console.error('Error loading initial data:', error);
+        }
+    }
+
+    async fetchSongs(params = {}) {
+        const queryString = new URLSearchParams(params).toString();
+        const response = await fetch(`/api/songs?${queryString}`);
+        return await response.json();
+    }
+
+    async fetchPlaylists() {
+        const response = await fetch('/api/playlists');
+        return await response.json();
+    }
+
+    async fetchGenres() {
+        const response = await fetch('/api/genres');
+        return await response.json();
+    }
+
+    showPage(page) {
+        // Update active nav link
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.classList.remove('active');
+        });
+        document.querySelector(`[data-page="${page}"]`).classList.add('active');
+
+        // Hide all pages
+        document.querySelectorAll('.page').forEach(pageEl => {
+            pageEl.classList.remove('active');
+        });
+
+        // Show current page
+        document.getElementById(`${page}-page`).classList.add('active');
+        this.currentPage = page;
+    }
+
+    async handleSearch(query) {
+        clearTimeout(this.searchTimeout);
+        
+        if (query.length < 2) {
+            this.renderSearchResults([]);
+            return;
+        }
+
+        this.searchTimeout = setTimeout(async () => {
+            try {
+                const songs = await this.fetchSongs({ search: query });
+                this.renderSearchResults(songs.slice(0, 5));
+                
+                if (this.currentPage === 'search') {
+                    this.renderSearchPageResults(songs);
+                }
+            } catch (error) {
+                console.error('Search error:', error);
+            }
+        }, 300);
+    }
+
+    renderSearchResults(songs) {
+        const container = document.getElementById('search-results');
+        container.innerHTML = songs.map(song => `
+            <div class="search-result-item" onclick="app.playSong(${song.id})">
+                <div class="quick-pick-cover">
+                    <i class="fas fa-music"></i>
+                </div>
+                <div class="quick-pick-info">
+                    <div class="quick-pick-title">${song.title}</div>
+                    <div class="quick-pick-artist">${song.artist}</div>
+                </div>
+            </div>
+        `).join('');
+
+        if (songs.length === 0 && document.getElementById('search-input').value.length >= 2) {
+            container.innerHTML = '<div class="search-result-item">No results found</div>';
+        }
+    }
+
+    renderSearchPageResults(songs) {
+        const container = document.getElementById('search-results-grid');
+        container.innerHTML = songs.map(song => this.createSongCard(song)).join('');
+    }
+
+    renderQuickPicks(songs) {
+        const container = document.getElementById('quick-picks');
+        container.innerHTML = songs.map(song => `
+            <div class="quick-pick-card" onclick="app.playSong(${song.id})">
+                <div class="quick-pick-cover">
+                    <i class="fas fa-music"></i>
+                </div>
+                <div class="quick-pick-info">
+                    <div class="quick-pick-title">${song.title}</div>
+                    <div class="quick-pick-artist">${song.artist}</div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    renderFeaturedPlaylists(playlists) {
+        const container = document.getElementById('featured-playlists');
+        container.innerHTML = playlists.map(playlist => `
+            <div class="playlist-card" onclick="app.viewPlaylist(${playlist.id})">
+                <div class="playlist-cover">
+                    <i class="fas fa-list"></i>
+                </div>
+                <div class="playlist-title">${playlist.name}</div>
+                <div class="playlist-description">${playlist.songCount} songs</div>
+            </div>
+        `).join('');
+    }
+
+    renderRecentSongs(songs) {
+        const container = document.getElementById('recent-songs');
+        container.innerHTML = songs.map(song => this.createSongCard(song)).join('');
+    }
+
+    renderPlaylistLinks(playlists) {
+        const container = document.getElementById('playlist-links');
+        container.innerHTML = playlists.map(playlist => `
+            <li><a onclick="app.viewPlaylist(${playlist.id})">${playlist.name}</a></li>
+        `).join('');
+    }
+
+    renderGenreFilters(genres) {
+        const container = document.getElementById('genre-filters');
+        container.innerHTML = genres.map(genre => `
+            <button class="genre-filter" onclick="app.filterByGenre('${genre}')">${genre}</button>
+        `).join('');
+    }
+
+    renderBrowseSongs(songs) {
+        const container = document.getElementById('browse-grid');
+        container.innerHTML = songs.map(song => this.createSongCard(song)).join('');
+    }
+
+    renderUserPlaylists(playlists) {
+        const container = document.getElementById('user-playlists');
+        container.innerHTML = playlists.map(playlist => `
+            <div class="playlist-card" onclick="app.viewPlaylist(${playlist.id})">
+                <div class="playlist-cover">
+                    <i class="fas fa-list"></i>
+                </div>
+                <div class="playlist-title">${playlist.name}</div>
+                <div class="playlist-description">${playlist.songCount} songs</div>
+            </div>
+        `).join('');
+    }
+
+    createSongCard(song) {
+        return `
+            <div class="song-card" onclick="app.playSong(${song.id})">
+                <div class="song-cover">
+                    <i class="fas fa-music"></i>
+                </div>
+                <div class="song-title">${song.title}</div>
+                <div class="song-artist">${song.artist}</div>
+            </div>
+        `;
+    }
+
+    async playSong(songId) {
+        try {
+            const song = await (await fetch(`/api/songs/${songId}`)).json();
+            this.currentSong = song;
+            this.isPlaying = true;
+            
+            this.updatePlayerDisplay();
+            this.updatePlayButton();
+            
+            // Simulate audio playback
+            this.startProgressSimulation();
+            
+            console.log('Now playing:', song.title);
+            
+        } catch (error) {
+            console.error('Error playing song:', error);
+        }
+    }
+
+    updatePlayerDisplay() {
+        if (!this.currentSong) return;
+
+        const cover = document.querySelector('.song-cover');
+        const title = document.querySelector('.player-bar .song-title');
+        const artist = document.querySelector('.player-bar .song-artist');
+
+        cover.innerHTML = '<i class="fas fa-music"></i>';
+        title.textContent = this.currentSong.title;
+        artist.textContent = this.currentSong.artist;
+    }
+
+    updatePlayButton() {
+        const playBtn = document.getElementById('play-btn');
+        const icon = playBtn.querySelector('i');
+        
+        if (this.isPlaying) {
+            icon.className = 'fas fa-pause';
+        } else {
+            icon.className = 'fas fa-play';
+        }
+    }
+
+    togglePlay() {
+        this.isPlaying = !this.isPlaying;
+        this.updatePlayButton();
+        
+        if (this.isPlaying && this.currentSong) {
+            this.startProgressSimulation();
+        }
+    }
+
+    startProgressSimulation() {
+        // Simulate song progress for demo
+        this.currentProgress = 0;
+        const progressBar = document.getElementById('song-progress');
+        const currentTime = document.querySelector('.time-current');
+        
+        const interval = setInterval(() => {
+            if (!this.isPlaying) {
+                clearInterval(interval);
+                return;
+            }
+            
+            this.currentProgress += 0.5;
+            const progressPercent = (this.currentProgress / 180) * 100;
+            
+            progressBar.style.width = `${Math.min(progressPercent, 100)}%`;
+            
+            const minutes = Math.floor(this.currentProgress / 60);
+            const seconds = Math.floor(this.currentProgress % 60);
+            currentTime.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (this.currentProgress >= 180) {
+                clearInterval(interval);
+                this.nextSong();
+            }
+        }, 1000);
+    }
+
+    previousSong() {
+        if (this.currentSong) {
+            const newId = this.currentSong.id > 1 ? this.currentSong.id - 1 : 6;
+            this.playSong(newId);
+        }
+    }
+
+    nextSong() {
+        if (this.currentSong) {
+            const newId = this.currentSong.id < 6 ? this.currentSong.id + 1 : 1;
+            this.playSong(newId);
+        }
+    }
+
+    seekTo(percent) {
+        this.currentProgress = percent * 180;
+        const progressBar = document.getElementById('song-progress');
+        progressBar.style.width = `${percent * 100}%`;
+    }
+
+    setVolume(volume) {
+        this.volume = Math.max(0, Math.min(100, volume));
+        const volumeProgress = document.getElementById('volume-progress');
+        volumeProgress.style.width = `${this.volume}%`;
+        
+        const volumeBtn = document.getElementById('volume-btn');
+        const icon = volumeBtn.querySelector('i');
+        
+        if (this.volume === 0) {
+            icon.className = 'fas fa-volume-mute';
+        } else if (this.volume < 50) {
+            icon.className = 'fas fa-volume-down';
+        } else {
+            icon.className = 'fas fa-volume-up';
+        }
+    }
+
+    async filterByGenre(genre) {
+        const filters = document.querySelectorAll('.genre-filter');
+        filters.forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+        
+        const songs = await this.fetchSongs({ genre });
+        this.renderSearchPageResults(songs);
+    }
+
+    viewPlaylist(playlistId) {
+        // In a real app, this would show playlist details
+        console.log('Viewing playlist:', playlistId);
+        this.showPage('library');
+    }
+}
+
+// Initialize the app when the page loads
+const app = new SpotifyClone();
+    </script>
+</body>
+</html>

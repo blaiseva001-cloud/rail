@@ -1,0 +1,48 @@
+<!doctype html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1DB954">
+<title>Spotify Clone — Search</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="/assets/icons/favicon.png">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><img src="/assets/icons/logo.png" width="28" height="28" alt="logo">Spotify Clone</div>
+    <nav>
+      <ul>
+        <li><a href="/index.html">Home</a></li>
+        <li><a href="/search.html">Search</a></li>
+        <li><a href="/library.html">Your Library</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <h1>Search Music</h1>
+    <input type="text" id="search-input" placeholder="Search for artists, songs, or albums" style="width:100%;padding:12px;border-radius:12px;border:none;margin-bottom:24px;font-size:1rem">
+    <section id="search-results" class="track-list"></section>
+  </main>
+</div>
+
+<div class="player">
+  <div id="player-info">
+    <img id="player-art" src="/assets/icons/logo.png" alt="art"/>
+    <div>
+      <div id="player-title">Not playing</div>
+      <div style="color:var(--muted);font-size:13px">—</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center">
+    <button id="play" class="btn">Play</button>
+  </div>
+</div>
+
+<script src="/app.js" defer></script>
+
+</body>
+</html>
